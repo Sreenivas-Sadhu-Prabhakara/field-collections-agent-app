@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; form-action 'self'">
+<title>Field collections agent app for microfinance and distributor collections · Open MSME</title>
+<meta name="description" content="Free offline Android and iOS app for field collection agents in India and the Philippines: record cash, UPI and GCash collections with a geotag and a receipt, then reconcile each day against the assigned dues. All data stays on the phone.">
+<meta name="color-scheme" content="light dark">
+<meta property="og:title" content="Field collections agent app">
+<meta property="og:description" content="Assigned accounts, cash/UPI/GCash receipts with a geotag, and a day close that shows every unpaid account and every rupee or peso of cash not yet handed over.">
+<meta property="og:type" content="website">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/accent.css">
+<script src="assets/theme-init.js"></script>
+</head>
+<body>
+<header class="topbar">
+  <div class="wrap">
+    <a class="brand" href="./">
+      <span class="dot"></span>
+      <b>Open MSME</b>
+      <span class="tag">field collections</span>
+    </a>
+    <span class="sp"></span>
+    <a class="home" href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a>
+    <button class="themer" data-themer type="button">Theme</button>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="wrap">
+      <div class="eyebrow">Finance · India + Philippines</div>
+      <h1>Field collections agent app</h1>
+      <p class="lede">A phone app for the agent who walks a route collecting loan instalments or trade dues: today&rsquo;s assigned accounts, a receipt for every cash, UPI or GCash payment with the place it was taken, and a day close that shows exactly which accounts are unpaid and how much cash is still in hand.</p>
+      <div class="who">
+        <span class="pill">Microfinance field officers and distributor collection agents</span>
+        <span class="pill reg">Works offline</span>
+        <span class="pill reg">On-device only</span>
+      </div>
+    </div>
+  </section>
+
+  <div class="wrap">
+    <section class="card">
+      <div class="prose">
+        <h2>What it does</h2>
+        <p>The office gives the agent a list for the day: account, name, amount due, and optionally a phone, address and map location. The agent pastes it into the app (the whole list loads or none of it does) and walks the route.</p>
+        <p>At each account the agent records either a <strong>payment</strong> &mdash; cash, UPI (India) or GCash (Philippines), with the payment reference &mdash; or a <strong>visit with no payment</strong>: customer not there, or met and did not pay. The app takes a fresh GPS fix for each entry and says plainly when it is missing, cached, vague, from a mock-location app or far from the account&rsquo;s listed location. Every payment gets a numbered receipt at once, which the agent shares from their own phone.</p>
+        <p>At the end of the day the <strong>day close</strong> rebuilds the day from the register: each account&rsquo;s due against what it paid, shortfalls added account by account (one customer&rsquo;s overpayment never hides another&rsquo;s unpaid instalment), payments from accounts not on the list kept apart, cash collected against cash handed over, UPI and GCash payments not yet found in the receiving statement, and every doubtful location. Then it produces a <strong>handover file</strong> for the office.</p>
+        <p>For a lender&rsquo;s agent it adds the contact-hours rule: in India the RBI&rsquo;s 08:00&ndash;19:00 limit on recovery contact, and in the Philippines an editable window that defaults to the SEC&rsquo;s 06:00&ndash;22:00. It also counts missed meetings, for the RBI microfinance rule on home and workplace visits that starts on 1 January 2027.</p>
+
+        <h2>Who it&rsquo;s for</h2>
+        <p>Field officers of microfinance lenders, NBFCs and lending companies, and collection agents of distributors and wholesalers, in India and the Philippines, who today collect on paper and reconcile by hand at the branch.</p>
+
+        <h2>How a day goes</h2>
+        <ol class="steps">
+          <li>In Settings, enter the business, your name and an agent code (it goes into every receipt number), the country, and whether you collect trade dues or loan repayments.</li>
+          <li>Paste the office&rsquo;s list for today. Lines with a bad amount, a repeated account id or a broken location are named and refused.</li>
+          <li>At each account, tap Collect or No payment. Check the location line, enter the amount and, for UPI or GCash, the reference from the customer&rsquo;s screen.</li>
+          <li>Share the receipt and mark it sent. A saved receipt cannot be edited: a mistake is cancelled, kept in the register, and a new receipt issued.</li>
+          <li>Back at the branch, record the cash you hand over, mark the UPI/GCash payments you find in the statement, and share the handover file.</li>
+        </ol>
+
+        <h2>A worked example (made up)</h2>
+        <p>The names and numbers below are invented to show the arithmetic. Do not copy them.</p>
+        <p>Today&rsquo;s list: AC-1 due &#8377;1,000.00, AC-2 due &#8377;500.00, AC-3 due &#8377;200.00 &mdash; &#8377;1,700.00 in all. The agent collects &#8377;600.00 cash and &#8377;400.00 by UPI from AC-1, &#8377;700.00 cash from AC-2, never reaches AC-3, and takes &#8377;50.00 cash from a walk-in customer not on the list. At the branch they hand over &#8377;1,300.00.</p>
+        <ul>
+          <li>Collected against the list: 1,000 + 700 = <strong>&#8377;1,700.00</strong>, the same as the dues. A simple total would say the day is fully collected.</li>
+          <li>Account by account it is not: AC-3 is short <strong>&#8377;200.00</strong> and not visited; AC-2 paid &#8377;200.00 above its due.</li>
+          <li>Walk-in payment: &#8377;50.00, counted in the cash, never against the list.</li>
+          <li>Cash collected: 600 + 700 + 50 = <strong>&#8377;1,350.00</strong>. Handed over &#8377;1,300.00, so the gap is <strong>&minus;&#8377;50.00</strong>.</li>
+          <li>UPI &#8377;400.00: open until the agent finds its reference in the receiving statement.</li>
+        </ul>
+        <p>The day close lists each of these as an open item. It says &ldquo;nothing open&rdquo; only when every account is visited and paid, the cash matches, every digital payment is found, every location is sound, every receipt is marked sent and the handover file holds every entry &mdash; and even then only for what was recorded on this phone.</p>
+
+        <h2>Build &amp; run</h2>
+        <p>Flutter 3.44 or newer. Connect a phone, or start an emulator, and run:</p>
+<pre tabindex="0"><code>git clone https://github.com/sreenivas-sadhu-prabhakara/field-collections-agent-app.git
+cd field-collections-agent-app
+
+flutter pub get
+flutter run                 # on a connected phone or emulator
+flutter test
+flutter analyze
+
+flutter build apk --release # Android
+flutter build ios --release # iOS, on a Mac with Xcode</code></pre>
+        <p>The app asks for one permission, location, when you first open an entry. If you refuse it, entries still save and each is marked &ldquo;no location&rdquo;.</p>
+
+        <h2>The rules it checks against</h2>
+        <ul>
+          <li>India, lender mode: no recovery contact before 08:00 or after 19:00 &mdash; RBI circular RBI/2022-23/108 of 12 August 2022, kept by the RBI (NBFC &ndash; Responsible Business Conduct) Third Amendment Directions, 2026 from 1 January 2027, under which a borrower may expressly allow other hours.</li>
+          <li>India, microfinance: collection at the agreed place, at home or work only after 2 or more missed meetings in a row (from 1 January 2027). The app warns; it does not block.</li>
+          <li>Philippines, lender mode: SEC Memorandum Circular No. 18, s. 2019 treats contact before 6 a.m. or after 10 p.m. as unfair, unless the account is more than 15 days past due or the borrower consented. Taken from a law firm&rsquo;s summary, so the app shows it as unverified until you confirm it.</li>
+          <li>Trade dues: none of these apply to a distributor collecting its own invoices, so trade mode applies no hours rule.</li>
+        </ul>
+        <p>Sources and dates are in the README. The app does not make anyone compliant with any of them.</p>
+
+        <h2>Related tools</h2>
+        <ul>
+          <li><a href="https://sreenivas-sadhu-prabhakara.github.io/whatsapp-collections-sequencer/">WhatsApp Collections Sequencer</a> &mdash; reminder messages before the visit.</li>
+          <li><a href="https://sreenivas-sadhu-prabhakara.github.io/dso-receivables-aging-tracker/">DSO &amp; Receivables Aging Tracker</a> &mdash; what is overdue, for building the day&rsquo;s list.</li>
+          <li><a href="https://sreenivas-sadhu-prabhakara.github.io/sari-sari-utang-store-credit-ledger/">Sari-Sari Utang Ledger</a> &mdash; the shop&rsquo;s own credit book.</li>
+        </ul>
+      </div>
+
+      <div class="note">
+        <p><strong>What this app does not do.</strong> There is <strong>no server and no sync</strong>. The record lives on one phone; the office gets the day only through the handover file the agent shares, and the app cannot know whether the office received it. Two phones cannot share one record. If the phone is lost or the app uninstalled, unshared days are gone.</p>
+        <p>It <strong>does not check UPI or GCash payments</strong> with any bank or wallet. A digital payment is what the customer&rsquo;s screen showed until someone finds it in the receiving statement and marks it.</p>
+        <p>It <strong>never sends a message</strong>. It prepares the receipt; the agent shares it from their own phone and marks it sent.</p>
+        <p>The handover file is <strong>this app&rsquo;s own layout</strong>, not a format prescribed by the RBI, BSP, SEC or any lender. Check it against what your office needs.</p>
+        <p>Anyone who can unlock the phone can read the customer names, amounts and locations in the app. India&rsquo;s DPDP Rules, 2025 bring their main duties from 13 May 2027; the app is built to be ready for that, and makes no one compliant.</p>
+      </div>
+    </section>
+  </div>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <span>Open MSME · open-source tool for MSMEs in India &amp; the Philippines · MIT</span>
+    <span><a href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a></span>
+  </div>
+</footer>
+
+<script src="assets/ui.js"></script>
+</body>
+</html>
