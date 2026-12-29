@@ -4,6 +4,7 @@ import 'package:field_collections/domain/assignment.dart';
 import 'package:field_collections/domain/book.dart';
 import 'package:field_collections/domain/entries.dart';
 import 'package:field_collections/domain/money.dart';
+import 'package:field_collections/domain/reconcile.dart';
 import 'package:field_collections/domain/rules.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -110,6 +111,25 @@ void main() {
       expect(() => b.withList('2026-12-28', const [], now: at(11)), throwsA(isA<Refusal>()));
     });
 
+    test('a payment taken before its account was on the list counts against it once listed (review)', () {
+      // 08:30 a customer pays before the office list arrives.
+      final setUp = Book().withSettings(freshBook().settings);
+      final (early, first) = collect(setUp, 'AC-2', 50000, at(8, 30), name: 'Bala K');
+      expect(first.onList, isFalse);
+      // 09:00 the first list of the day loads: nothing is replaced.
+      final listed = early.withList(today, freshBook().lists[today]!, now: at(9));
+      final line = DayReport.build(listed, today).lines.firstWhere((l) => l.account.id == 'AC-2');
+      expect(line.status, LineStatus.paid, reason: 'not "Not visited, short 500"');
+      expect(DayReport.build(listed, today).offList, isEmpty);
+      // A second receipt knows the account already paid today.
+      final (_, second) = collect(listed, 'AC-2', 100, at(9, 5));
+      expect(second.paidBeforeMinor, 50000);
+      // The same holds when the account is added by hand instead.
+      final added = early.addAccount(today, const Account(id: 'ac 2', name: 'Bala K', dueMinor: 50000), now: at(9));
+      expect(DayReport.build(added, today).lines.single.status, LineStatus.paid);
+      expect(DayReport.build(added, today).short, 0);
+    });
+
     test('adding an account refuses a look-alike id', () {
       final b = freshBook();
       expect(() => b.addAccount(today, const Account(id: 'ac1', name: 'Other', dueMinor: 100), now: at(9)),
@@ -151,6 +171,35 @@ void main() {
       expect(() => Book.fromJson(cut), throwsFormatException);
       final badEntry = Map<String, Object?>.from(good)..['entries'] = [{'kind': 'collection', 'id': 'x'}];
       expect(() => Book.fromJson(badEntry), throwsFormatException);
+    });
+
+    test('a cancellation naming a missing receipt is damage, not a revived receipt (review)', () {
+      var (b, c) = collect(freshBook(), 'AC-1', 152000, at(10));
+      b = b.voidReceipt(c.id, 'typed 1520 for 1250', id: nid(), now: at(10, 5));
+      final text = jsonEncode(b.toJson());
+      expect(Book.fromJson(jsonDecode(text)).validCollections, isEmpty);
+      final dangling = text.replaceFirst('"targetId":"${c.id}"', '"targetId":"nope"');
+      expect(() => Book.fromJson(jsonDecode(dangling)), throwsFormatException);
+      final (twice, _) = collect(b, 'AC-2', 100, at(11));
+      final dupId = jsonDecode(jsonEncode(twice.toJson())) as Map<String, Object?>;
+      final list = dupId['entries'] as List;
+      (list.last as Map)['id'] = c.id;
+      expect(() => Book.fromJson(dupId), throwsFormatException);
+    });
+
+    test('after a damaged record is set aside, receipt numbers do not repeat (review)', () {
+      var b = freshBook();
+      for (var i = 0; i < 7; i++) {
+        (b, _) = collect(b, 'AC-1', 100, at(10, i));
+      }
+      final cut = jsonEncode(b.toJson()).substring(0, jsonEncode(b.toJson()).length - 40);
+      expect(Book.highestSeqIn(cut), 7);
+      final fresh = Book(seqFloor: Book.highestSeqIn(cut))
+          .withSettings(freshBook().settings)
+          .withList(today, freshBook().lists[today]!, now: at(7));
+      final (again, c) = collect(fresh, 'AC-2', 100, at(12));
+      expect(c.receiptNo, 'R-A7-00008');
+      expect(Book.fromJson(jsonDecode(jsonEncode(again.toJson()))).nextSeq, 9, reason: 'the floor is stored');
     });
   });
 

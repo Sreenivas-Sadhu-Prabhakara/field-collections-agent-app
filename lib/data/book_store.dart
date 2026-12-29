@@ -54,10 +54,11 @@ class BookStore extends ChangeNotifier {
   Future<bool> setAsideDamaged() async {
     final raw = damaged;
     if (raw == null) return true;
-    if (!await _repo.setAsideDamaged(raw, clock())) return false;
+    final fresh = Book(seqFloor: Book.highestSeqIn(raw));
+    if (!await _repo.setAsideDamaged(raw, clock(), fresh)) return false;
     damaged = null;
     damagedProblem = null;
-    _book = Book();
+    _book = fresh;
     notifyListeners();
     return true;
   }

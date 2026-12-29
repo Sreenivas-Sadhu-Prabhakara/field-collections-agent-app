@@ -18,6 +18,14 @@ void main() {
       expect(p.accounts.last.lat, isNull);
     });
 
+    test('an unquoted thousands comma is refused, not read as a due of 1 (review)', () {
+      final p = parseAccountList('account_id,name,due\nAC-1,Asha,1,250\nAC-2,Bala,500\n');
+      expect(p.isOk, isFalse);
+      expect(p.accounts, isEmpty);
+      expect(p.errors.single, allOf(contains('Line 2'), contains('"1,250"')));
+      expect(parseAccountList('account_id,name,due\nAC-1,Asha,"1,250"\n').accounts.single.dueMinor, 125000);
+    });
+
     test('one bad row refuses the whole list, naming the line', () {
       final p = parseAccountList('account_id,name,due\nAC-1,Asha,500\nAC-2,Bala,"80,50"\n');
       expect(p.isOk, isFalse);

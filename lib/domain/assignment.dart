@@ -125,6 +125,12 @@ ListParse parseAccountList(String text) {
       errors.add('Line $no: a quote is opened and never closed.');
       continue;
     }
+    // An unquoted 1,250 splits into two cells and would load as a due of 1.
+    if (cells.length > header!.length) {
+      errors.add('Line $no has ${cells.length} values but the first line names ${header.length} columns. '
+          'Put an amount with a comma in quotes, like "1,250", or remove the extra comma.');
+      continue;
+    }
     String cell(String k) => col[k] != null && col[k]! < cells.length ? cells[col[k]!] : '';
     final id = cell('account_id');
     final name = cell('name');

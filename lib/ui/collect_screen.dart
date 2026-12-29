@@ -127,7 +127,7 @@ class _CollectScreenState extends State<CollectScreen> {
             ),
           ] else ...[
             const Notice('For a customer who pays but is not on today’s list. It is counted in the cash you hand '
-                'over, never against the list’s dues.'),
+                'over, and against a due only if this account is later added to today’s list.'),
             TextField(controller: _id, decoration: const InputDecoration(labelText: 'Account id'), onChanged: (_) => setState(() {})),
             const SizedBox(height: 8),
             TextField(controller: _name, decoration: const InputDecoration(labelText: 'Customer name')),

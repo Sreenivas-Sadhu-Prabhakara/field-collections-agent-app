@@ -184,7 +184,8 @@ class DamagedScreen extends StatelessWidget {
                 builder: (c) => AlertDialog(
                   title: const Text('Start a new record?'),
                   content: const Text('The damaged data is kept aside on this phone, not deleted, but the app will '
-                      'open empty. Copy it first.'),
+                      'open empty. Copy it first. New receipt numbers continue after the highest one found in it; '
+                      'if it was cut short, use a new agent code so no number repeats one a customer holds.'),
                   actions: [
                     TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Back')),
                     FilledButton(onPressed: () => Navigator.pop(c, true), child: const Text('Set aside and start new')),

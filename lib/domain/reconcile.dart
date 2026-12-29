@@ -48,8 +48,8 @@ class DayReport {
   final Currency currency;
   final List<DayLine> lines;
 
-  /// Payments taken from accounts not on the day's list. Counted in the cash
-  /// to hand over, never against the list's dues.
+  /// Payments from accounts that are not on the day's list. Counted in the
+  /// cash to hand over, never against the list's dues.
   final List<Collection> offList;
   final List<Visit> offListVisits;
 
@@ -132,9 +132,11 @@ class DayReport {
     final claimed = <String>{};
     for (final a in list) {
       final k = normKey(a.id);
-      final r = valid.where((c) => c.onList && normKey(c.accountId) == k).toList();
+      // By id, not the frozen onList flag: a payment taken before its account
+      // was added to the day's list still belongs to that account.
+      final r = valid.where((c) => normKey(c.accountId) == k).toList();
       claimed.addAll(r.map((c) => c.id));
-      lines.add(DayLine(a, r, visits.where((v) => v.onList && normKey(v.accountId) == k).toList()));
+      lines.add(DayLine(a, r, visits.where((v) => normKey(v.accountId) == k).toList()));
     }
     final offList = valid.where((c) => !claimed.contains(c.id)).toList();
     final listedVisits = {for (final l in lines) ...l.visits.map((v) => v.id)};

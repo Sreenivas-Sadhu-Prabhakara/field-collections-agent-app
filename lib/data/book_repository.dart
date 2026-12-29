@@ -21,8 +21,8 @@ class LoadResult {
 /// phone. No server, no sync: nothing here opens a socket.
 ///
 /// Readable by: this app; anyone who can unlock and use this phone; and on
-/// Android a phone backup only if backup is switched on for the app (the
-/// manifest switches it off).
+/// Android 12+ a device-to-device transfer to a new phone (the manifest
+/// switches off cloud backup only).
 class BookRepository {
   BookRepository(SharedPreferences prefs) : _prefs = prefs;
 
@@ -58,12 +58,13 @@ class BookRepository {
     }
   }
 
-  /// Moves damaged data aside under its own key (kept, not deleted) so the
-  /// agent can start a new record without losing it.
-  Future<bool> setAsideDamaged(String raw, DateTime now) async {
+  /// Moves damaged data aside under its own key (kept, not deleted) and
+  /// stores [fresh] in its place, so the agent can start a new record
+  /// without losing it.
+  Future<bool> setAsideDamaged(String raw, DateTime now, Book fresh) async {
     final prefs = _prefs;
     if (prefs == null) return false;
     final ok = await prefs.setString('$key.damaged.${now.millisecondsSinceEpoch}', raw);
-    return ok && await prefs.remove(key);
+    return ok && await save(fresh);
   }
 }

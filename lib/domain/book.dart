@@ -139,7 +139,7 @@ class CollectionDraft {
 /// Everything on this phone: the settings, the office's lists by day, and the
 /// register. Immutable; each write returns a new book.
 class Book {
-  Book({this.settings = const Settings(), Map<String, List<Account>>? lists, List<Entry>? entries})
+  Book({this.settings = const Settings(), Map<String, List<Account>>? lists, List<Entry>? entries, this.seqFloor = 0})
       : lists = Map.unmodifiable(lists ?? const {}),
         entries = List.unmodifiable(entries ?? const []);
 
@@ -149,10 +149,20 @@ class Book {
   final Map<String, List<Account>> lists;
   final List<Entry> entries;
 
+  /// Receipt numbers already used outside this record (a damaged record set
+  /// aside): numbering continues after it so no number is issued twice.
+  final int seqFloor;
+
+  /// The highest receipt sequence readable in [raw], damaged or not.
+  static int highestSeqIn(String raw) => RegExp(r'"seq"\s*:\s*(\d{1,9})')
+      .allMatches(raw)
+      .fold(0, (m, x) => int.parse(x.group(1)!) > m ? int.parse(x.group(1)!) : m);
+
   Book _with({Settings? settings, Map<String, List<Account>>? lists, Entry? add}) => Book(
     settings: settings ?? this.settings,
     lists: lists ?? this.lists,
     entries: add == null ? entries : [...entries, add],
+    seqFloor: seqFloor,
   );
 
   Book withSettings(Settings s) {
@@ -195,7 +205,7 @@ class Book {
     return null;
   }
 
-  int get nextSeq => collections.fold(0, (m, c) => c.seq > m ? c.seq : m) + 1;
+  int get nextSeq => collections.fold(seqFloor, (m, c) => c.seq > m ? c.seq : m) + 1;
 
   String receiptNoFor(int seq) => 'R-${settings.agentCode.trim().toUpperCase()}-${seq.toString().padLeft(5, '0')}';
 
@@ -304,7 +314,7 @@ class Book {
     final paidBefore = account == null
         ? 0
         : validCollections
-            .where((c) => c.day == d.listDay && c.onList && normKey(c.accountId) == normKey(account.id))
+            .where((c) => c.day == d.listDay && normKey(c.accountId) == normKey(account.id))
             .fold(0, (s, c) => s + c.amountMinor);
     final seq = nextSeq;
     final c = Collection(
@@ -423,7 +433,8 @@ class Book {
   Book withList(String day, List<Account> accounts, {required DateTime now}) {
     if (day.compareTo(dayKey(now.toLocal())) < 0) throw const Refusal('A list can only be loaded for today or a later day.');
     final n = entriesOn(day);
-    if (n > 0) {
+    // Only replacing a list can change dues already shown on receipts.
+    if (n > 0 && (lists[day]?.isNotEmpty ?? false)) {
       throw Refusal('$n ${n == 1 ? 'entry is' : 'entries are'} already recorded against the $day list, so it cannot be replaced. '
           'Add any new account one at a time instead.');
     }
@@ -446,6 +457,7 @@ class Book {
     'settings': settings.toJson(),
     'lists': {for (final e in lists.entries) e.key: [for (final a in e.value) a.toJson()]},
     'entries': [for (final e in entries) e.toJson()],
+    'seqFloor': seqFloor,
   };
 
   /// Throws [FormatException] for anything that is not a whole book of this
@@ -458,10 +470,31 @@ class Book {
       for (final e in (j['lists'] as Map).cast<String, Object?>().entries) {
         lists[e.key] = [for (final a in e.value as List) Account.fromJson((a as Map).cast<String, Object?>())];
       }
+      final entries = [for (final e in j['entries'] as List) Entry.fromJson((e as Map).cast<String, Object?>())];
+      // A cancellation naming a receipt that is not there would put that
+      // receipt back into every total: refuse it as damage.
+      final ids = <String>{}, receipts = <String>{}, numbers = <String>{};
+      for (final e in entries) {
+        if (!ids.add(e.id)) throw FormatException('Entry id ${e.id} appears twice');
+        if (e is Collection) {
+          receipts.add(e.id);
+          if (!numbers.add(e.receiptNo)) throw FormatException('Receipt ${e.receiptNo} appears twice');
+        }
+        final target = switch (e) {
+          VoidEntry v => v.targetId,
+          Confirmed c => c.targetId,
+          MarkedSent m => m.targetId,
+          _ => null,
+        };
+        if (target != null && !receipts.contains(target)) {
+          throw FormatException('Entry ${e.id} refers to receipt $target, which is not earlier in the record');
+        }
+      }
       return Book(
         settings: Settings.fromJson((j['settings'] as Map).cast<String, Object?>()),
         lists: lists,
-        entries: [for (final e in j['entries'] as List) Entry.fromJson((e as Map).cast<String, Object?>())],
+        entries: entries,
+        seqFloor: j['seqFloor'] as int? ?? 0,
       );
     } on FormatException {
       rethrow;

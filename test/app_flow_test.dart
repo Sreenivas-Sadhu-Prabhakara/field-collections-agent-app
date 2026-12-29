@@ -265,6 +265,16 @@ void main() {
     expect(store.book.entries, isEmpty);
   });
 
+  testWidgets('setting a damaged record aside keeps receipt numbering past it, across a restart (review)', (tester) async {
+    SharedPreferences.setMockInitialValues({BookRepository.key: '{"format":"field-collections-book-v1","entries":[{"kind":"collection","seq":41,'});
+    final prefs = await SharedPreferences.getInstance();
+    final store = BookStore(BookRepository(prefs), clock: () => clockNow);
+    expect(store.damaged, isNotNull);
+    expect(await store.setAsideDamaged(), isTrue);
+    expect(store.book.nextSeq, 42);
+    expect(BookStore(BookRepository(prefs), clock: () => clockNow).book.nextSeq, 42, reason: 'stored, not only in memory');
+  });
+
   testWidgets('damaged storage is never opened as an empty record', (tester) async {
     final (store, device) = await pumpApp(tester, stored: {BookRepository.key: '{"format":"field-collections-book-v1","entr'});
     expect(await reveal(tester, find.text('The saved record could not be read')), findsOneWidget);
